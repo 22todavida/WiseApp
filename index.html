@@ -1,0 +1,150 @@
+if (idx === -1) {
+chatsSalvos.unshift({
+id: chatAtualId,
+titulo: primeiraPergunta.slice(0, 32) + (primeiraPergunta.length > 32 ? '...' : ''),
+mensagens: mensagensAtuais
+});
+} else {
+chatsSalvos[idx].mensagens = mensagensAtuais;
+}
+localStorage.setItem('wise_app_chats', JSON.stringify(chatsSalvos));
+renderizarHistorico();
+}
+function carregarChat(id) {
+const encontrado = chatsSalvos.find(c => c.id === id);
+if (!encontrado) return;
+chatAtualId = encontrado.id;
+mensagensAtuais = [...encontrado.mensagens];
+chatEl.innerHTML = '';
+mensagensAtuais.forEach(m => {
+if (m.role === 'user') addMsgTela(m.content, 'user');
+if (m.role === 'assistant') addMsgTela(m.content, 'ai');
+});
+renderizarHistorico();
+if (window.innerWidth <= 700) sidebarEl.classList.add('fechado');
+}
+function deletarChat(e, id) {
+e.stopPropagation();
+chatsSalvos = chatsSalvos.filter(c => c.id !== id);
+localStorage.setItem('wise_app_chats', JSON.stringify(chatsSalvos));
+if (chatAtualId === id) iniciarNovoChat();
+else renderizarHistorico();
+}
+function renderizarHistorico() {
+listaHistoricoEl.innerHTML = '';
+if (chatsSalvos.length === 0) {
+listaHistoricoEl.innerHTML = 'Nenhum chat anterior';
+return;
+}
+chatsSalvos.forEach(c => {
+const item = document.createElement('div');
+item.className = hist-item ${c.id === chatAtualId ? 'ativo' : ''};
+item.onclick = () => carregarChat(c.id);
+const spanTitulo = document.createElement('span');
+spanTitulo.textContent = c.titulo;
+spanTitulo.style.overflow = 'hidden';
+spanTitulo.style.textOverflow = 'ellipsis';
+const btnDel = document.createElement('span');
+btnDel.className = 'del-chat';
+btnDel.textContent = '✕';
+btnDel.title = 'Apagar chat';
+btnDel.onclick = (e) => deletarChat(e, c.id);
+item.appendChild(spanTitulo);
+item.appendChild(btnDel);
+listaHistoricoEl.appendChild(item);
+});
+}
+// Abrir/fechar as 3 listrinhas
+menuBtn.addEventListener('click', () => {
+sidebarEl.classList.toggle('fechado');
+});
+novoChatBtn.addEventListener('click', () => {
+iniciarNovoChat();
+if (window.innerWidth <= 700) sidebarEl.classList.add('fechado');
+});
+// Sistema de Login Google
+function renderizarUsuario(user) {
+if (!user) {
+authAreaEl.innerHTML =  <button id="google-login-btn"> <svg width="16" height="16" viewBox="0 0 48 48"> <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/> <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/> <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/> <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/> </svg> Fazer login </button>;
+document.getElementById('google-login-btn').onclick = iniciarLoginGoogle;
+} else {
+authAreaEl.innerHTML =  <div class="user-badge"> <img src="${user.picture}" alt="Avatar" /> <span>${user.name}</span> <button class="logout-btn" id="logout-btn" title="Sair">Sair</button> </div>;
+document.getElementById('logout-btn').onclick = () => {
+localStorage.removeItem('wise_app_user');
+renderizarUsuario(null);
+};
+}
+}
+function iniciarLoginGoogle() {
+if (GOOGLE_CLIENT_ID.startsWith("SEU_CLIENT_ID")) {
+const email = prompt("Para abrir a janela oficial do Google, configure o GOOGLE_CLIENT_ID no código.\n\nDigite seu nome ou e-mail abaixo para simular o login agora:");
+if (email && email.trim()) {
+const fakeUser = {
+name: email.split('@')[0],
+picture: https://ui-avatars.com{encodeURIComponent(email)}&background=ffffff&color=000000
+};
+localStorage.setItem('wise_app_user', JSON.stringify(fakeUser));
+renderizarUsuario(fakeUser);
+}
+return;
+}
+google.accounts.id.initialize({
+client_id: GOOGLE_CLIENT_ID,
+callback: (response) => {
+const payload = JSON.parse(atob(response.credential.split('.')[1]));
+const user = { name: payload.given_name || payload.name, picture: payload.picture };
+localStorage.setItem('wise_app_user', JSON.stringify(user));
+renderizarUsuario(user);
+}
+});
+google.accounts.id.prompt();
+}
+// Inicializar IA no navegador
+async function iniciarIA() {
+try {
+generator = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+dtype: 'q4',
+progress_callback: (p) => {
+if (p.status === 'progress') {
+statusEl.textContent = ● Baixando IA: ${Math.round(p.progress)}%;
+}
+}
+});
+statusEl.textContent = '● Online';
+statusEl.style.color = '#ffffff';
+inputEl.placeholder = 'Envie uma mensagem para a Wise App...';
+inputEl.disabled = false;
+btnEl.disabled = false;
+inputEl.focus();
+} catch (e) {
+statusEl.textContent = '● Erro ao carregar';
+statusEl.style.color = '#ff4d4d';
+addMsgTela('Não consegui carregar o modelo neste dispositivo.', 'ai');
+}
+}
+formEl.addEventListener('submit', async (e) => {
+e.preventDefault();
+const texto = inputEl.value.trim();
+if (!texto || !generator) return;
+const isPrimeira = mensagensAtuais.filter(m => m.role === 'user').length === 0;
+addMsgTela(texto, 'user');
+mensagensAtuais.push({ role: 'user', content: texto });
+if (isPrimeira) salvarChatAtual(texto);
+inputEl.value = '';
+inputEl.disabled = true;
+btnEl.disabled = true;
+const respostaDiv = addMsgTela('Pensando...', 'ai');
+const out = await generator(mensagensAtuais, { max_new_tokens: 700, temperature: 0.7 });
+const resposta = out[0].generated_text.at(-1).content;
+respostaDiv.textContent = resposta;
+mensagensAtuais.push({ role: 'assistant', content: resposta });
+salvarChatAtual(texto);
+inputEl.disabled = false;
+btnEl.disabled = false;
+inputEl.focus();
+});
+// Inicialização ao abrir o site
+const usuarioSalvo = JSON.parse(localStorage.getItem('wise_app_user'));
+renderizarUsuario(usuarioSalvo);
+iniciarNovoChat();
+iniciarIA();
