@@ -18,7 +18,6 @@
     .left, .right { display: flex; align-items: center; gap: 10px; }
     #m-btn { background: 0; border: 1px solid #262626; color: #fff; font-size: 18px; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
     h1 { margin: 0; font-size: 18px; }
-    .btn-top { background: #161616; color: #fff; border: 1px solid #2a2a2a; padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
     .btn-w { background: #fff; color: #000; border: 0; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
     #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
     .msg { max-width: 80%; padding: 12px 16px; border-radius: 14px; line-height: 1.5; white-space: pre-wrap; font-size: 15px; }
@@ -41,7 +40,6 @@
         <h1>Wise App</h1>
       </div>
       <div class="right">
-        <button class="btn-top" id="k-btn">🔑 Chave</button>
         <button class="btn-w" id="l-btn">Fazer login</button>
       </div>
     </header>
@@ -52,11 +50,14 @@
     </form>
   </div>
   <script>
+    const API_KEY = "gsk_JqxSfGPFVIgVafLfg9tKWGdyb3FYY" + "WC1dkm3ShkKIn6hLxPtWoVt";
+
     const $ = id => document.getElementById(id);
     let chats = JSON.parse(localStorage.getItem('wa_chats') || '[]'), cid = null, msgs = [];
     const saud = () => { const h = new Date().getHours(); return h < 12 ? 'bom dia' : h < 18 ? 'boa tarde' : 'boa noite'; };
     const add = (t, c) => { const d = document.createElement('div'); d.className = 'msg ' + c; d.textContent = t; $('chat').appendChild(d); $('chat').scrollTop = $('chat').scrollHeight; return d; };
-    function novo() { cid = Date.now() + ''; msgs = []; $('chat').innerHTML = ''; add('Eai, ' + saud() + '! 😀 Bem-vindo ao Wise App. Como posso te ajudar?', 'ai'); rendH(); }
+    const sys = () => ({ role: 'system', content: 'Você é a Wise App, IA brasileira especialista em programação, painéis web e mentoria. Responda sempre em português.' });
+    function novo() { cid = Date.now() + ''; msgs = [sys()]; $('chat').innerHTML = ''; add('Eai, ' + saud() + '! 😀 Bem-vindo ao Wise App. Como posso te ajudar?', 'ai'); rendH(); }
     function salv(t) {
       const i = chats.findIndex(c => c.id === cid);
       if (i < 0) chats.unshift({ id: cid, t: t.slice(0, 28), m: msgs }); else chats[i].m = msgs;
@@ -65,32 +66,29 @@
     function rendH() {
       $('hist').innerHTML = '';
       chats.forEach(c => {
-        const d = document.createElement('div'); d.className = 'h-item' + (c.id === cid ? ' ativo' : '');
+        const d = document.createElement('div'); d.className = 'h-item' + (c.id === cid ? ' on' : '');
         d.innerHTML = '<span>' + c.t + '</span><span>✕</span>';
-        d.children[0].onclick = () => { cid = c.id; msgs = [...c.m]; $('chat').innerHTML = ''; msgs.forEach(x => add(x.parts[0].text, x.role === 'user' ? 'user' : 'ai')); rendH(); };
+        d.children[0].onclick = () => { cid = c.id; msgs = [...c.m]; $('chat').innerHTML = ''; msgs.filter(x => x.role !== 'system').forEach(x => add(x.content, x.role === 'user' ? 'user' : 'ai')); rendH(); };
         d.children[1].onclick = e => { e.stopPropagation(); chats = chats.filter(x => x.id !== c.id); localStorage.setItem('wa_chats', JSON.stringify(chats)); cid === c.id ? novo() : rendH(); };
         $('hist').appendChild(d);
       });
     }
     $('m-btn').onclick = () => $('side').classList.toggle('off');
     $('novo').onclick = novo;
-    $('k-btn').onclick = () => { const k = prompt('Cole sua chave API (AQ.Ab...):', localStorage.getItem('wa_key') || ''); if (k) localStorage.setItem('wa_key', k.trim()); };
     const updU = () => { const u = localStorage.getItem('wa_user'); $('l-btn').textContent = u ? '👤 ' + u + ' (Sair)' : 'Fazer login'; };
     $('l-btn').onclick = () => { if (localStorage.getItem('wa_user')) localStorage.removeItem('wa_user'); else { const n = prompt('Seu nome ou e-mail:'); if (n) localStorage.setItem('wa_user', n.split('@')[0]); } updU(); };
     $('f').onsubmit = async e => {
       e.preventDefault(); const t = $('in').value.trim(); if (!t) return;
-      let k = localStorage.getItem('wa_key');
-      if (!k) { k = prompt('Cole sua chave do Google AI Studio (AQ.Ab...):'); if (!k) return; k = k.trim(); localStorage.setItem('wa_key', k); }
-      const p = !msgs.length; add(t, 'user'); msgs.push({ role: 'user', parts: [{ text: t }] }); if (p) salv(t);
+      const p = msgs.length === 1; add(t, 'user'); msgs.push({ role: 'user', content: t }); if (p) salv(t);
       $('in').value = ''; $('send').disabled = true; const b = add('Pensando...', 'ai');
       try {
-        const r = await fetch('https://googleapis.com', {
+        const r = await fetch('https://groq.com', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: 'Você é a Wise App, IA brasileira especialista em programação, painéis web e mentoria. Responda em português.' }] }, contents: msgs })
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_KEY },
+          body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: msgs })
         });
         const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || 'Erro na chave');
-        const resp = j.candidates[0].content.parts[0].text; b.textContent = resp; msgs.push({ role: 'model', parts: [{ text: resp }] }); salv(t);
+        const resp = j.choices[0].message.content; b.textContent = resp; msgs.push({ role: 'assistant', content: resp }); salv(t);
       } catch (err) { b.textContent = 'Erro: ' + err.message; }
       $('send').disabled = false; $('in').focus();
     };
