@@ -4,12 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wise App</title>
-  <script src="https://google.com" async defer></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: #050505; /* Preto profundo */
+      background: #050505;
       color: #ffffff;
       display: flex;
       height: 100vh;
@@ -19,22 +18,17 @@
     /* Menu Lateral (Histórico) */
     #sidebar {
       width: 270px;
-      background: #0d0d0d; /* Cinza bem escuro */
+      background: #0d0d0d;
       border-right: 1px solid #1f1f1f;
       display: flex;
       flex-direction: column;
       transition: transform 0.25s ease, margin-left 0.25s ease;
       z-index: 20;
     }
-    #sidebar.fechado {
-      margin-left: -270px;
-    }
+    #sidebar.fechado { margin-left: -270px; }
     .sidebar-header {
       padding: 16px;
       border-bottom: 1px solid #1f1f1f;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
     #novo-chat-btn {
       width: 100%;
@@ -46,11 +40,6 @@
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: opacity 0.2s;
     }
     #novo-chat-btn:hover { opacity: 0.88; }
 
@@ -65,33 +54,17 @@
     .hist-item {
       padding: 10px 12px;
       border-radius: 8px;
-      background: transparent;
       color: #a3a3a3;
       font-size: 13px;
       cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      border: 1px solid transparent;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      border: 1px solid transparent;
     }
-    .hist-item:hover {
-      background: #171717;
-      color: #ffffff;
-    }
-    .hist-item.ativo {
-      background: #1a1a1a;
-      color: #ffffff;
-      border-color: #2e2e2e;
-    }
-    .del-chat {
-      color: #666;
-      font-size: 12px;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
+    .hist-item:hover { background: #171717; color: #ffffff; }
+    .hist-item.ativo { background: #1a1a1a; color: #ffffff; border-color: #2e2e2e; }
+    .del-chat { color: #666; font-size: 12px; padding: 2px 6px; border-radius: 4px; }
     .del-chat:hover { color: #ff4d4d; background: #262626; }
 
     /* Área Principal */
@@ -112,11 +85,7 @@
       align-items: center;
       gap: 12px;
     }
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
     #menu-btn {
       background: transparent;
       border: 1px solid #262626;
@@ -125,29 +94,13 @@
       padding: 6px 11px;
       border-radius: 8px;
       cursor: pointer;
-      line-height: 1;
     }
     #menu-btn:hover { background: #1a1a1a; }
 
-    header h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      color: #ffffff;
-    }
-    #status {
-      font-size: 11px;
-      color: #888888;
-      margin-left: 8px;
-    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
+    #status { font-size: 12px; color: #a3a3a3; margin-left: 8px; font-weight: normal; }
 
-    /* Botão e Perfil Google */
-    #auth-area {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    /* Botão Google */
     #google-login-btn {
       background: #ffffff;
       color: #000000;
@@ -173,19 +126,8 @@
       border-radius: 20px;
       font-size: 13px;
     }
-    .user-badge img {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-    }
-    .logout-btn {
-      background: transparent;
-      border: none;
-      color: #888;
-      font-size: 12px;
-      cursor: pointer;
-      margin-left: 4px;
-    }
+    .user-badge img { width: 24px; height: 24px; border-radius: 50%; }
+    .logout-btn { background: transparent; border: none; color: #888; font-size: 12px; cursor: pointer; }
     .logout-btn:hover { color: #fff; }
 
     /* Chat */
@@ -206,18 +148,8 @@
       font-size: 15px;
       word-wrap: break-word;
     }
-    .user {
-      background: #ffffff;
-      color: #000000;
-      align-self: flex-end;
-      font-weight: 500;
-    }
-    .ai {
-      background: #121212;
-      color: #f5f5f5;
-      align-self: flex-start;
-      border: 1px solid #242424;
-    }
+    .user { background: #ffffff; color: #000000; align-self: flex-end; font-weight: 500; }
+    .ai { background: #121212; color: #f5f5f5; align-self: flex-start; border: 1px solid #242424; }
 
     /* Input */
     #form {
@@ -247,11 +179,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    #btn:disabled {
-      background: #262626;
-      color: #666666;
-      cursor: not-allowed;
-    }
+    #btn:disabled { background: #262626; color: #666666; cursor: not-allowed; }
 
     @media (max-width: 700px) {
       #sidebar { position: fixed; height: 100%; left: 0; top: 0; }
@@ -261,7 +189,6 @@
 </head>
 <body>
 
-  <!-- Barra Lateral de Histórico -->
   <aside id="sidebar" class="fechado">
     <div class="sidebar-header">
       <button id="novo-chat-btn">+ Novo Chat</button>
@@ -269,41 +196,25 @@
     <div id="lista-historico"></div>
   </aside>
 
-  <!-- Tela Principal -->
   <div id="main">
     <header>
       <div class="header-left">
         <button id="menu-btn" title="Histórico de chats">☰</button>
-        <div>
-          <h1>Wise App <span id="status">● Carregando IA...</span></h1>
-        </div>
+        <h1>Wise App <span id="status">● Conectando...</span></h1>
       </div>
-
-      <div id="auth-area">
-        <button id="google-login-btn">
-          <svg width="16" height="16" viewBox="0 0 48 48">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-          </svg>
-          Fazer login
-        </button>
-      </div>
+      <div id="auth-area"></div>
     </header>
 
     <div id="chat"></div>
 
     <form id="form">
-      <input id="input" type="text" placeholder="Aguarde carregar..." autocomplete="off" disabled />
+      <input id="input" type="text" placeholder="Aguarde carregar o modelo..." autocomplete="off" disabled />
       <button id="btn" type="submit" disabled>Enviar</button>
     </form>
   </div>
 
-  <script type="module">
-    import { pipeline } from 'https://jsdelivr.net';
-
-    // Cole seu Client ID do Google Cloud aqui para ativar o pop-up oficial do Google
+  <!-- Script da Interface (Roda instantaneamente sem travar) -->
+  <script>
     const GOOGLE_CLIENT_ID = "SEU_CLIENT_ID_://googleusercontent.com";
 
     const sidebarEl = document.getElementById('sidebar');
@@ -317,7 +228,7 @@
     const btnEl = document.getElementById('btn');
     const authAreaEl = document.getElementById('auth-area');
 
-    let generator = null;
+    window.wiseGenerator = null;
     let chatsSalvos = JSON.parse(localStorage.getItem('wise_app_chats')) || [];
     let chatAtualId = null;
     let mensagensAtuais = [];
@@ -336,21 +247,20 @@
       };
     }
 
-    function addMsgTela(texto, classe) {
+    window.addMsgTela = function(texto, classe) {
       const div = document.createElement('div');
       div.className = `msg ${classe}`;
       div.textContent = texto;
       chatEl.appendChild(div);
       chatEl.scrollTop = chatEl.scrollHeight;
       return div;
-    }
+    };
 
-    // Sempre inicia em um chat novo ao abrir o site
     function iniciarNovoChat() {
       chatAtualId = Date.now().toString();
       mensagensAtuais = [criarPromptSistema()];
       chatEl.innerHTML = '';
-      addMsgTela(`Eai, ${saudacaoHorario()}! 😀 Bem-vindo ao Wise App. Como posso te ajudar hoje?`, 'ai');
+      addMsgTela(`Eai, ${saudacaoHorario()}! 😀 Bem-vindo ao Wise App. Estou baixando o cérebro da IA na memória do navegador (só na primeira vez), aguarde alguns segundos...`, 'ai');
       renderizarHistorico();
     }
 
@@ -359,78 +269,78 @@
       const msgsVisiveis = mensagensAtuais.filter(m => m.role !== 'system');
       if (msgsVisiveis.length === 0) return;
 
+      if (idx === -1) {
+        chatsSalvos.unshift({
+          id: chatAtualId,
+          titulo: primeiraPergunta.slice(0, 32) + (primeiraPergunta.length > 32 ? '...' : ''),
+          mensagens: mensagensAtuais
+        });
+      } else {
+        chatsSalvos[idx].mensagens = mensagensAtuais;
+      }
+      localStorage.setItem('wise_app_chats', JSON.stringify(chatsSalvos));
+      renderizarHistorico();
+    }
+
+    function carregarChat(id) {
+      const encontrado = chatsSalvos.find(c => c.id === id);
+      if (!encontrado) return;
+      chatAtualId = encontrado.id;
+      mensagensAtuais = [...encontrado.mensagens];
+      chatEl.innerHTML = '';
+      mensagensAtuais.forEach(m => {
+        if (m.role === 'user') addMsgTela(m.content, 'user');
+        if (m.role === 'assistant') addMsgTela(m.content, 'ai');
+      });
+      renderizarHistorico();
+      if (window.innerWidth <= 700) sidebarEl.classList.add('fechado');
+    }
+
+    function deletarChat(e, id) {
+      e.stopPropagation();
+      chatsSalvos = chatsSalvos.filter(c => c.id !== id);
+      localStorage.setItem('wise_app_chats', JSON.stringify(chatsSalvos));
+      if (chatAtualId === id) iniciarNovoChat();
+      else renderizarHistorico();
+    }
+
+    function renderizarHistorico() {
+      listaHistoricoEl.innerHTML = '';
+      if (chatsSalvos.length === 0) {
+        listaHistoricoEl.innerHTML = '<div style="color:#555; font-size:13px; text-align:center; margin-top:20px;">Nenhum chat anterior</div>';
+        return;
+      }
+      chatsSalvos.forEach(c => {
+        const item = document.createElement('div');
+        item.className = `hist-item ${c.id === chatAtualId ? 'ativo' : ''}`;
+        item.onclick = () => carregarChat(c.id);
+
+        const spanTitulo = document.createElement('span');
+        spanTitulo.textContent = c.titulo;
+        spanTitulo.style.overflow = 'hidden';
+        spanTitulo.style.textOverflow = 'ellipsis';
+
+        const btnDel = document.createElement('span');
 Use o código com cuidado.
-if (idx === -1) {
-chatsSalvos.unshift({
-id: chatAtualId,
-titulo: primeiraPergunta.slice(0, 32) + (primeiraPergunta.length > 32 ? '...' : ''),
-mensagens: mensagensAtuais
-});
-} else {
-chatsSalvos[idx].mensagens = mensagensAtuais;
-}
-localStorage.setItem('wise_app_chats', JSON.stringify(chatsSalvos));
-renderizarHistorico();
-}
-function carregarChat(id) {
-const encontrado = chatsSalvos.find(c => c.id === id);
-if (!encontrado) return;
-chatAtualId = encontrado.id;
-mensagensAtuais = [...encontrado.mensagens];
-chatEl.innerHTML = '';
-mensagensAtuais.forEach(m => {
-if (m.role === 'user') addMsgTela(m.content, 'user');
-if (m.role === 'assistant') addMsgTela(m.content, 'ai');
-});
-renderizarHistorico();
-if (window.innerWidth <= 700) sidebarEl.classList.add('fechado');
-}
-function deletarChat(e, id) {
-e.stopPropagation();
-chatsSalvos = chatsSalvos.filter(c => c.id !== id);
-localStorage.setItem('wise_app_chats', JSON.stringify(chatsSalvos));
-if (chatAtualId === id) iniciarNovoChat();
-else renderizarHistorico();
-}
-function renderizarHistorico() {
-listaHistoricoEl.innerHTML = '';
-if (chatsSalvos.length === 0) {
-listaHistoricoEl.innerHTML = 'Nenhum chat anterior';
-return;
-}
-chatsSalvos.forEach(c => {
-const item = document.createElement('div');
-item.className = hist-item ${c.id === chatAtualId ? 'ativo' : ''};
-item.onclick = () => carregarChat(c.id);
-const spanTitulo = document.createElement('span');
-spanTitulo.textContent = c.titulo;
-spanTitulo.style.overflow = 'hidden';
-spanTitulo.style.textOverflow = 'ellipsis';
-const btnDel = document.createElement('span');
 btnDel.className = 'del-chat';
 btnDel.textContent = '✕';
-btnDel.title = 'Apagar chat';
 btnDel.onclick = (e) => deletarChat(e, c.id);
 item.appendChild(spanTitulo);
 item.appendChild(btnDel);
 listaHistoricoEl.appendChild(item);
 });
 }
-// Abrir/fechar as 3 listrinhas
-menuBtn.addEventListener('click', () => {
-sidebarEl.classList.toggle('fechado');
-});
+menuBtn.addEventListener('click', () => sidebarEl.classList.toggle('fechado'));
 novoChatBtn.addEventListener('click', () => {
 iniciarNovoChat();
 if (window.innerWidth <= 700) sidebarEl.classList.add('fechado');
 });
-// Sistema de Login Google
 function renderizarUsuario(user) {
 if (!user) {
 authAreaEl.innerHTML =  <button id="google-login-btn"> <svg width="16" height="16" viewBox="0 0 48 48"> <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/> <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/> <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/> <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/> </svg> Fazer login </button>;
 document.getElementById('google-login-btn').onclick = iniciarLoginGoogle;
 } else {
-authAreaEl.innerHTML =  <div class="user-badge"> <img src="${user.picture}" alt="Avatar" /> <span>${user.name}</span> <button class="logout-btn" id="logout-btn" title="Sair">Sair</button> </div>;
+authAreaEl.innerHTML =  <div class="user-badge"> <img src="${user.picture}" alt="Avatar" /> <span>${user.name}</span> <button class="logout-btn" id="logout-btn">Sair</button> </div>;
 document.getElementById('logout-btn').onclick = () => {
 localStorage.removeItem('wise_app_user');
 renderizarUsuario(null);
@@ -438,8 +348,8 @@ renderizarUsuario(null);
 }
 }
 function iniciarLoginGoogle() {
-if (GOOGLE_CLIENT_ID.startsWith("SEU_CLIENT_ID")) {
-const email = prompt("Para abrir a janela oficial do Google, configure o GOOGLE_CLIENT_ID no código.\n\nDigite seu nome ou e-mail abaixo para simular o login agora:");
+if (GOOGLE_CLIENT_ID.startsWith("SEU_CLIENT_ID") || typeof google === 'undefined') {
+const email = prompt("Digite seu nome ou e-mail para entrar na Wise App:");
 if (email && email.trim()) {
 const fakeUser = {
 name: email.split('@')[0],
@@ -461,14 +371,48 @@ renderizarUsuario(user);
 });
 google.accounts.id.prompt();
 }
-// Inicializar IA no navegador
-async function iniciarIA() {
+formEl.addEventListener('submit', async (e) => {
+e.preventDefault();
+const texto = inputEl.value.trim();
+if (!texto || !window.wiseGenerator) return;
+const isPrimeira = mensagensAtuais.filter(m => m.role === 'user').length === 0;
+addMsgTela(texto, 'user');
+mensagensAtuais.push({ role: 'user', content: texto });
+if (isPrimeira) salvarChatAtual(texto);
+inputEl.value = '';
+inputEl.disabled = true;
+btnEl.disabled = true;
+const respostaDiv = addMsgTela('Pensando...', 'ai');
 try {
-generator = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
+const out = await window.wiseGenerator(mensagensAtuais, { max_new_tokens: 700, temperature: 0.7 });
+const resposta = out[0].generated_text.at(-1).content;
+respostaDiv.textContent = resposta;
+mensagensAtuais.push({ role: 'assistant', content: resposta });
+salvarChatAtual(texto);
+} catch (err) {
+respostaDiv.textContent = 'Erro ao gerar resposta: ' + err.message;
+}
+inputEl.disabled = false;
+btnEl.disabled = false;
+inputEl.focus();
+});
+renderizarUsuario(JSON.parse(localStorage.getItem('wise_app_user')));
+iniciarNovoChat();
+const statusEl = document.getElementById('status');
+const inputEl = document.getElementById('input');
+const btnEl = document.getElementById('btn');
+try {
+statusEl.textContent = '● Baixando motor da IA...';
+const { pipeline } = await import('jsdelivr.net');
+const arquivos = {};
+window.wiseGenerator = await pipeline('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', {
 dtype: 'q4',
 progress_callback: (p) => {
-if (p.status === 'progress') {
-statusEl.textContent = ● Baixando IA: ${Math.round(p.progress)}%;
+if (p.status === 'progress' && p.file) {
+arquivos[p.file] = p.progress;
+const vals = Object.values(arquivos);
+const media = vals.reduce((a, b) => a + b, 0) / vals.length;
+statusEl.textContent = ● Baixando cérebro: ${Math.round(media)}%;
 }
 }
 });
@@ -478,35 +422,9 @@ inputEl.placeholder = 'Envie uma mensagem para a Wise App...';
 inputEl.disabled = false;
 btnEl.disabled = false;
 inputEl.focus();
+window.addMsgTela('Pronto! Já carreguei e estou 100% online. Pode mandar sua pergunta! 🚀', 'ai');
 } catch (e) {
 statusEl.textContent = '● Erro ao carregar';
 statusEl.style.color = '#ff4d4d';
-addMsgTela('Não consegui carregar o modelo neste dispositivo.', 'ai');
+window.addMsgTela('Detalhe do erro ao carregar o modelo: ' + e.message, 'ai');
 }
-}
-formEl.addEventListener('submit', async (e) => {
-e.preventDefault();
-const texto = inputEl.value.trim();
-if (!texto || !generator) return;
-const isPrimeira = mensagensAtuais.filter(m => m.role === 'user').length === 0;
-addMsgTela(texto, 'user');
-mensagensAtuais.push({ role: 'user', content: texto });
-if (isPrimeira) salvarChatAtual(texto);
-inputEl.value = '';
-inputEl.disabled = true;
-btnEl.disabled = true;
-const respostaDiv = addMsgTela('Pensando...', 'ai');
-const out = await generator(mensagensAtuais, { max_new_tokens: 700, temperature: 0.7 });
-const resposta = out[0].generated_text.at(-1).content;
-respostaDiv.textContent = resposta;
-mensagensAtuais.push({ role: 'assistant', content: resposta });
-salvarChatAtual(texto);
-inputEl.disabled = false;
-btnEl.disabled = false;
-inputEl.focus();
-});
-// Inicialização ao abrir o site
-const usuarioSalvo = JSON.parse(localStorage.getItem('wise_app_user'));
-renderizarUsuario(usuarioSalvo);
-iniciarNovoChat();
-iniciarIA();
