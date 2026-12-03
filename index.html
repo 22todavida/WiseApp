@@ -65,7 +65,7 @@
     function rendH() {
       $('hist').innerHTML = '';
       chats.forEach(c => {
-        const d = document.createElement('div'); d.className = 'h-item' + (c.id === cid ? ' on' : '');
+        const d = document.createElement('div'); d.className = 'h-item' + (c.id === cid ? ' ativo' : '');
         d.innerHTML = '<span>' + c.t + '</span><span>✕</span>';
         d.children[0].onclick = () => { cid = c.id; msgs = [...c.m]; $('chat').innerHTML = ''; msgs.forEach(x => add(x.parts[0].text, x.role === 'user' ? 'user' : 'ai')); rendH(); };
         d.children[1].onclick = e => { e.stopPropagation(); chats = chats.filter(x => x.id !== c.id); localStorage.setItem('wa_chats', JSON.stringify(chats)); cid === c.id ? novo() : rendH(); };
@@ -74,18 +74,19 @@
     }
     $('m-btn').onclick = () => $('side').classList.toggle('off');
     $('novo').onclick = novo;
-    $('k-btn').onclick = () => { const k = prompt('Cole sua chave API (AIza...):', localStorage.getItem('wa_key') || ''); if (k) localStorage.setItem('wa_key', k.trim()); };
+    $('k-btn').onclick = () => { const k = prompt('Cole sua chave API (AQ.Ab...):', localStorage.getItem('wa_key') || ''); if (k) localStorage.setItem('wa_key', k.trim()); };
     const updU = () => { const u = localStorage.getItem('wa_user'); $('l-btn').textContent = u ? '👤 ' + u + ' (Sair)' : 'Fazer login'; };
     $('l-btn').onclick = () => { if (localStorage.getItem('wa_user')) localStorage.removeItem('wa_user'); else { const n = prompt('Seu nome ou e-mail:'); if (n) localStorage.setItem('wa_user', n.split('@')[0]); } updU(); };
     $('f').onsubmit = async e => {
       e.preventDefault(); const t = $('in').value.trim(); if (!t) return;
       let k = localStorage.getItem('wa_key');
-      if (!k) { k = prompt('Cole sua chave gratuita do Google AI Studio (AIza...):'); if (!k) return; k = k.trim(); localStorage.setItem('wa_key', k); }
+      if (!k) { k = prompt('Cole sua chave do Google AI Studio (AQ.Ab...):'); if (!k) return; k = k.trim(); localStorage.setItem('wa_key', k); }
       const p = !msgs.length; add(t, 'user'); msgs.push({ role: 'user', parts: [{ text: t }] }); if (p) salv(t);
       $('in').value = ''; $('send').disabled = true; const b = add('Pensando...', 'ai');
       try {
-        const r = await fetch('https://googleapis.com' + k, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const r = await fetch('https://googleapis.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k },
           body: JSON.stringify({ systemInstruction: { parts: [{ text: 'Você é a Wise App, IA brasileira especialista em programação, painéis web e mentoria. Responda em português.' }] }, contents: msgs })
         });
         const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || 'Erro na chave');
