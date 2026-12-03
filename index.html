@@ -5,244 +5,95 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wise App</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #050505; color: #ffffff; display: flex; height: 100vh; overflow: hidden; }
-    #sidebar { width: 270px; background: #0d0d0d; border-right: 1px solid #1f1f1f; display: flex; flex-direction: column; transition: margin-left 0.25s ease; z-index: 20; }
-    #sidebar.fechado { margin-left: -270px; }
-    .sidebar-header { padding: 16px; border-bottom: 1px solid #1f1f1f; }
-    #novo-chat-btn { width: 100%; padding: 11px 14px; background: #ffffff; color: #000000; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
-    #novo-chat-btn:hover { opacity: 0.9; }
-    #lista-historico { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
-    .hist-item { padding: 10px 12px; border-radius: 8px; color: #a3a3a3; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .hist-item:hover, .hist-item.ativo { background: #1a1a1a; color: #ffffff; }
-    .del-chat { color: #666; font-size: 12px; padding: 2px 6px; }
-    .del-chat:hover { color: #ff4d4d; }
-    #main { flex: 1; display: flex; flex-direction: column; background: #080808; min-width: 0; }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #050505; color: #fff; display: flex; height: 100vh; overflow: hidden; }
+    #side { width: 260px; background: #0d0d0d; border-right: 1px solid #1f1f1f; display: flex; flex-direction: column; transition: margin-left .2s; }
+    #side.off { margin-left: -260px; }
+    #novo { margin: 14px; padding: 11px; background: #fff; color: #000; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    #hist { flex: 1; overflow-y: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .h-item { padding: 10px; border-radius: 8px; color: #aaa; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; }
+    .h-item:hover, .h-item.on { background: #1a1a1a; color: #fff; }
+    #main { flex: 1; display: flex; flex-direction: column; background: #080808; }
     header { padding: 14px 20px; background: #0d0d0d; border-bottom: 1px solid #1f1f1f; display: flex; justify-content: space-between; align-items: center; }
-    .header-left { display: flex; align-items: center; gap: 14px; }
-    #menu-btn { background: transparent; border: 1px solid #262626; color: #ffffff; font-size: 18px; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
-    #menu-btn:hover { background: #1a1a1a; }
-    header h1 { margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; }
-    #status { font-size: 12px; color: #ffffff; margin-left: 8px; font-weight: normal; }
-    .header-right { display: flex; align-items: center; gap: 10px; }
-    .top-btn { background: #141414; color: #ffffff; border: 1px solid #262626; padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
-    .top-btn:hover { background: #1f1f1f; }
-    #google-login-btn { background: #ffffff; color: #000000; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
-    #google-login-btn:hover { background: #e5e5e5; }
-    .user-badge { display: flex; align-items: center; gap: 8px; background: #141414; border: 1px solid #262626; padding: 5px 10px; border-radius: 20px; font-size: 13px; }
-    .user-badge img { width: 24px; height: 24px; border-radius: 50%; }
-    .logout-btn { background: transparent; border: none; color: #888; font-size: 12px; cursor: pointer; }
-    .logout-btn:hover { color: #fff; }
-    #chat { flex: 1; overflow-y: auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; }
-    .msg { max-width: 80%; padding: 13px 17px; border-radius: 14px; line-height: 1.55; white-space: pre-wrap; font-size: 15px; word-wrap: break-word; }
-    .user { background: #ffffff; color: #000000; align-self: flex-end; font-weight: 500; }
+    .left, .right { display: flex; align-items: center; gap: 10px; }
+    #m-btn { background: 0; border: 1px solid #262626; color: #fff; font-size: 18px; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
+    h1 { margin: 0; font-size: 18px; }
+    .btn-top { background: #161616; color: #fff; border: 1px solid #2a2a2a; padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .btn-w { background: #fff; color: #000; border: 0; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 80%; padding: 12px 16px; border-radius: 14px; line-height: 1.5; white-space: pre-wrap; font-size: 15px; }
+    .user { background: #fff; color: #000; align-self: flex-end; font-weight: 500; }
     .ai { background: #121212; color: #f5f5f5; align-self: flex-start; border: 1px solid #242424; }
-    #form { display: flex; gap: 10px; padding: 16px 20px; background: #0d0d0d; border-top: 1px solid #1f1f1f; }
-    input { flex: 1; padding: 13px 16px; border-radius: 10px; border: 1px solid #262626; background: #121212; color: #ffffff; font-size: 15px; outline: none; }
-    input:focus { border-color: #525252; }
-    #btn { padding: 13px 22px; border-radius: 10px; border: none; background: #ffffff; color: #000000; font-weight: 700; cursor: pointer; }
-    #btn:disabled { background: #262626; color: #666666; cursor: not-allowed; }
-    @media (max-width: 700px) { #sidebar { position: fixed; height: 100%; left: 0; top: 0; } #sidebar.fechado { transform: translateX(-100%); margin-left: 0; } }
+    form { display: flex; gap: 10px; padding: 16px 20px; background: #0d0d0d; border-top: 1px solid #1f1f1f; }
+    input { flex: 1; padding: 13px 16px; border-radius: 10px; border: 1px solid #262626; background: #121212; color: #fff; font-size: 15px; outline: none; }
+    #send { padding: 13px 22px; border-radius: 10px; border: 0; background: #fff; color: #000; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
-  <aside id="sidebar" class="fechado">
-    <div class="sidebar-header">
-      <button id="novo-chat-btn">+ Novo Chat</button>
-    </div>
-    <div id="lista-historico"></div>
+  <aside id="side" class="off">
+    <button id="novo">+ Novo Chat</button>
+    <div id="hist"></div>
   </aside>
-
   <div id="main">
     <header>
-      <div class="header-left">
-        <button id="menu-btn" title="Histórico">☰</button>
-        <h1>Wise App <span id="status">● Online</span></h1>
+      <div class="left">
+        <button id="m-btn">☰</button>
+        <h1>Wise App</h1>
       </div>
-      <div class="header-right">
-        <button class="top-btn" id="config-key-btn" title="Configurar Chave API">🔑 Chave</button>
-        <div id="auth-area"></div>
+      <div class="right">
+        <button class="btn-top" id="k-btn">🔑 Chave</button>
+        <button class="btn-w" id="l-btn">Fazer login</button>
       </div>
     </header>
-
     <div id="chat"></div>
-
-    <form id="form">
-      <input id="input" type="text" placeholder="Envie uma mensagem para a Wise App..." autocomplete="off" autofocus />
-      <button id="btn" type="submit">Enviar</button>
+    <form id="f">
+      <input id="in" placeholder="Envie uma mensagem para a Wise App..." autocomplete="off" />
+      <button id="send" type="submit">Enviar</button>
     </form>
   </div>
-
   <script>
-    const sidebarEl = document.getElementById('sidebar');
-    const menuBtn = document.getElementById('menu-btn');
-    const novoChatBtn = document.getElementById('novo-chat-btn');
-    const listaHistoricoEl = document.getElementById('lista-historico');
-    const chatEl = document.getElementById('chat');
-    const formEl = document.getElementById('form');
-    const inputEl = document.getElementById('input');
-    const btnEl = document.getElementById('btn');
-    const authAreaEl = document.getElementById('auth-area');
-    const configKeyBtn = document.getElementById('config-key-btn');
-
-    let chatsSalvos = JSON.parse(localStorage.getItem('wise_app_chats') || '[]');
-    let chatAtualId = null;
-    let mensagensAtuais = [];
-
-    function saudacaoHorario() {
-      const hora = new Date().getHours();
-      if (hora >= 5 && hora < 12) return "bom dia";
-      if (hora >= 12 && hora < 18) return "boa tarde";
-      return "boa noite";
+    const $ = id => document.getElementById(id);
+    let chats = JSON.parse(localStorage.getItem('wa_chats') || '[]'), cid = null, msgs = [];
+    const saud = () => { const h = new Date().getHours(); return h < 12 ? 'bom dia' : h < 18 ? 'boa tarde' : 'boa noite'; };
+    const add = (t, c) => { const d = document.createElement('div'); d.className = 'msg ' + c; d.textContent = t; $('chat').appendChild(d); $('chat').scrollTop = $('chat').scrollHeight; return d; };
+    function novo() { cid = Date.now() + ''; msgs = []; $('chat').innerHTML = ''; add('Eai, ' + saud() + '! 😀 Bem-vindo ao Wise App. Como posso te ajudar?', 'ai'); rendH(); }
+    function salv(t) {
+      const i = chats.findIndex(c => c.id === cid);
+      if (i < 0) chats.unshift({ id: cid, t: t.slice(0, 28), m: msgs }); else chats[i].m = msgs;
+      localStorage.setItem('wa_chats', JSON.stringify(chats)); rendH();
     }
-
-    function addMsgTela(texto, classe) {
-      const div = document.createElement('div');
-      div.className = 'msg ' + classe;
-      div.textContent = texto;
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
-      return div;
+    function rendH() {
+      $('hist').innerHTML = '';
+      chats.forEach(c => {
+        const d = document.createElement('div'); d.className = 'h-item' + (c.id === cid ? ' on' : '');
+        d.innerHTML = '<span>' + c.t + '</span><span>✕</span>';
+        d.children[0].onclick = () => { cid = c.id; msgs = [...c.m]; $('chat').innerHTML = ''; msgs.forEach(x => add(x.parts[0].text, x.role === 'user' ? 'user' : 'ai')); rendH(); };
+        d.children[1].onclick = e => { e.stopPropagation(); chats = chats.filter(x => x.id !== c.id); localStorage.setItem('wa_chats', JSON.stringify(chats)); cid === c.id ? novo() : rendH(); };
+        $('hist').appendChild(d);
+      });
     }
-
-    function iniciarNovoChat() {
-      chatAtualId = Date.now().toString();
-      mensagensAtuais = [];
-      chatEl.innerHTML = '';
-      addMsgTela('Eai, ' + saudacaoHorario() + '! 😀 Bem-vindo ao Wise App. Como posso te ajudar hoje?', 'ai');
-      renderizarHistorico();
-    }
-
-    function salvarChatAtual(primeiraPergunta) {
-      const idx = chatsSalvos.findIndex(c => c.id === chatAtualId);
-      if (idx === -1) {
-        chatsSalvos.unshift({
-          id: chatAtualId,
-          titulo: primeiraPergunta.slice(0, 30),
-          mensagens: mensagensAtuais
+    $('m-btn').onclick = () => $('side').classList.toggle('off');
+    $('novo').onclick = novo;
+    $('k-btn').onclick = () => { const k = prompt('Cole sua chave API (AIza...):', localStorage.getItem('wa_key') || ''); if (k) localStorage.setItem('wa_key', k.trim()); };
+    const updU = () => { const u = localStorage.getItem('wa_user'); $('l-btn').textContent = u ? '👤 ' + u + ' (Sair)' : 'Fazer login'; };
+    $('l-btn').onclick = () => { if (localStorage.getItem('wa_user')) localStorage.removeItem('wa_user'); else { const n = prompt('Seu nome ou e-mail:'); if (n) localStorage.setItem('wa_user', n.split('@')[0]); } updU(); };
+    $('f').onsubmit = async e => {
+      e.preventDefault(); const t = $('in').value.trim(); if (!t) return;
+      let k = localStorage.getItem('wa_key');
+      if (!k) { k = prompt('Cole sua chave gratuita do Google AI Studio (AIza...):'); if (!k) return; k = k.trim(); localStorage.setItem('wa_key', k); }
+      const p = !msgs.length; add(t, 'user'); msgs.push({ role: 'user', parts: [{ text: t }] }); if (p) salv(t);
+      $('in').value = ''; $('send').disabled = true; const b = add('Pensando...', 'ai');
+      try {
+        const r = await fetch('https://googleapis.com' + k, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: 'Você é a Wise App, IA brasileira especialista em programação, painéis web e mentoria. Responda em português.' }] }, contents: msgs })
         });
-      } else {
-        chatsSalvos[idx].mensagens = mensagensAtuais;
-      }
-      localStorage.setItem('wise_app_chats', JSON.stringify(chatsSalvos));
-      renderizarHistorico();
-    }
-
-    function carregarChat(id) {
-      const encontrado = chatsSalvos.find(c => c.id === id);
-      if (!encontrado) return;
-      chatAtualId = encontrado.id;
-      mensagensAtuais = [...encontrado.mensagens];
-      chatEl.innerHTML = '';
-      mensagensAtuais.forEach(m => {
-        if (m.role === 'user') addMsgTela(m.parts[0].text, 'user');
-        if (m.role === 'model') addMsgTela(m.parts[0].text, 'ai');
-      });
-      renderizarHistorico();
-    }
-
-    function renderizarHistorico() {
-      listaHistoricoEl.innerHTML = '';
-      if (chatsSalvos.length === 0) {
-        listaHistoricoEl.innerHTML = '<div style="color:#555; font-size:13px; text-align:center; margin-top:20px;">Nenhum chat anterior</div>';
-        return;
-      }
-      chatsSalvos.forEach(c => {
-        const item = document.createElement('div');
-        item.className = 'hist-item' + (c.id === chatAtualId ? ' ativo' : '');
-        item.onclick = () => carregarChat(c.id);
-        const span = document.createElement('span');
-        span.textContent = c.titulo;
-        const del = document.createElement('span');
-        del.className = 'del-chat';
-        del.textContent = '✕';
-        del.onclick = (e) => {
-          e.stopPropagation();
-          chatsSalvos = chatsSalvos.filter(x => x.id !== c.id);
-          localStorage.setItem('wise_app_chats', JSON.stringify(chatsSalvos));
-          if (chatAtualId === c.id) iniciarNovoChat();
-          else renderizarHistorico();
-        };
-        item.appendChild(span);
-        item.appendChild(del);
-        listaHistoricoEl.appendChild(item);
-      });
-    }
-
-    menuBtn.onclick = () => sidebarEl.classList.toggle('fechado');
-    novoChatBtn.onclick = iniciarNovoChat;
-
-    configKeyBtn.onclick = () => {
-      const atual = localStorage.getItem('wise_app_api_key') || '';
-      const nova = prompt('Cole sua chave gratuita do Google AI Studio (começa com AIza...):', atual);
-      if (nova !== null) {
-        localStorage.setItem('wise_app_api_key', nova.trim());
-        alert('Chave salva! Já pode usar a Wise App.');
-      }
+        const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || 'Erro na chave');
+        const resp = j.candidates[0].content.parts[0].text; b.textContent = resp; msgs.push({ role: 'model', parts: [{ text: resp }] }); salv(t);
+      } catch (err) { b.textContent = 'Erro: ' + err.message; }
+      $('send').disabled = false; $('in').focus();
     };
-
-    function renderizarUsuario(user) {
-      if (!user) {
-        authAreaEl.innerHTML = '<button id="google-login-btn"><svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Fazer login</button>';
-        document.getElementById('google-login-btn').onclick = () => {
-Use o código com cuidado.
-const nome = prompt("Digite seu nome ou e-mail Google:");
-if (nome) {
-const u = { name: nome.split('@')[0], picture: 'ui-avatars.com' + encodeURIComponent(nome) + '&background=ffffff&color=000000' };
-localStorage.setItem('wise_app_user', JSON.stringify(u));
-renderizarUsuario(u);
-}
-};
-} else {
-authAreaEl.innerHTML = '' + user.name + 'Sair';
-document.getElementById('logout-btn').onclick = () => {
-localStorage.removeItem('wise_app_user');
-renderizarUsuario(null);
-};
-}
-}
-formEl.onsubmit = async (e) => {
-e.preventDefault();
-const texto = inputEl.value.trim();
-if (!texto) return;
-let apiKey = localStorage.getItem('wise_app_api_key');
-if (!apiKey) {
-apiKey = prompt('Para responder, cole sua chave gratuita do Google AI Studio (google.com):');
-if (!apiKey) return;
-apiKey = apiKey.trim();
-localStorage.setItem('wise_app_api_key', apiKey);
-}
-const isPrimeira = mensagensAtuais.length === 0;
-addMsgTela(texto, 'user');
-mensagensAtuais.push({ role: 'user', parts: [{ text: texto }] });
-if (isPrimeira) salvarChatAtual(texto);
-inputEl.value = '';
-inputEl.disabled = true;
-btnEl.disabled = true;
-const divResposta = addMsgTela('Pensando...', 'ai');
-try {
-const res = await fetch('googleapis.com' + apiKey, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-systemInstruction: {
-parts: [{ text: 'Você é a Wise App, uma IA brasileira especialista em programação, desenvolvimento de softwares, criação de painéis web e mentoria técnica. Responda sempre em português, de forma direta e com exemplos de código quando pedido. Agora é ' + saudacaoHorario() + '.' }]
-},
-contents: mensagensAtuais
-})
-});
-const data = await res.json();
-if (!res.ok) throw new Error(data.error?.message || 'Chave inválida ou erro na rede');
-const respostaFinal = data.candidates[0].content.parts[0].text;
-divResposta.textContent = respostaFinal;
-mensagensAtuais.push({ role: 'model', parts: [{ text: respostaFinal }] });
-salvarChatAtual(texto);
-} catch (err) {
-divResposta.textContent = 'Erro: ' + err.message + ' (Clique em "🔑 Chave" no topo para conferir sua chave).';
-}
-inputEl.disabled = false;
-btnEl.disabled = false;
-inputEl.focus();
-};
-renderizarUsuario(JSON.parse(localStorage.getItem('wise_app_user') || 'null'));
-iniciarNovoChat();
+    updU(); novo();
+  </script>
+</body>
+</html>
